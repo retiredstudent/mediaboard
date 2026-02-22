@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cureations</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/landing.css">
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="nav-logo">Cureations</div>
+        <div class="nav-links">
+            <button class="btn-ghost" onclick="window.location.href='login.html'">Log in</button>
+            <button class="btn-primary" onclick="window.location.href='signup.html'">Sign up</button>
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+            <input type="color" id="accentPicker" value="#b784f5" title="Pick accent colour" style="display:none">
+            <button class="theme-toggle" id="accentBtn" title="Change accent colour">🎨</button>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Your media, <br> <span class="accent-text">your canvas.</span></h1>
+            <p class="hero-sub">Track movies, books and songs. Curate your space. Share your world.</p>
+            <button class="btn-primary large" onclick="window.location.href='login.html'">Get started</button>
+        </div>
+        <div class="hero-visual">
+            <!-- placeholder for a visual/mockup later -->
+            <div class="hero-placeholder"></div>
+        </div>
+    </section>
+
+    <!-- ===== FEATURES ===== -->
+    <section class="features">
+        <h2 class="section-title">Everything in one place</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <span class="feature-icon">🎬</span>
+                <h3>Movies</h3>
+                <p>Track what you've watched, what you loved, and what's next on your list.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🎵</span>
+                <h3>Music</h3>
+                <p>Log your favourite songs and albums, and share your taste with the world.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">📚</span>
+                <h3>Books</h3>
+                <p>Build your reading list, track your progress, and discover new reads.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🎨</span>
+                <h3>Your Canvas</h3>
+                <p>Curate your profile into a moodboard that's entirely, uniquely you.</p>
+            </div>
+        </div>
+    </section>
+ 
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <p>© 2025 Cureations. Made with ♥</p>
+    </footer>
+
+    <script>
+           // ===== ACCENT COLOUR PICKER =====
+        const accentBtn = document.getElementById('accentBtn');
+        const accentPicker = document.getElementById('accentPicker');
+
+        accentBtn.addEventListener('click', () => accentPicker.click());
+
+        accentPicker.addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--accent', e.target.value);
+            localStorage.setItem('cureations-accent', e.target.value);
+        });
+
+        // Load saved accent colour
+        const savedAccent = localStorage.getItem('cureations-accent');
+        if (savedAccent) {
+            document.documentElement.style.setProperty('--accent', savedAccent);
+            accentPicker.value = savedAccent;
+        }
+        const toggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+
+        toggle.addEventListener('click', () => {
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            toggle.textContent = isDark ? '🌙' : '☀️';
+        });
+    </script>
+
+</body>
+</html>

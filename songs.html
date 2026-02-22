@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cureations — Songs</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/songs.css">
+</head>
+<body>
+
+    <!-- ===== TOP NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="nav-logo" onclick="window.location.href='index.html'">Cureations   </div>
+        <div class="nav-tabs">
+            <a href="songs.html" class="tab">   SONGS</a>
+            <a href="movies.html" class="tab">MOVIES</a>
+            <a href="books.html" class="tab">BOOKS</a>
+            <a href="explore.html" class="tab">EXPLORE</a>
+        </div>
+        <div class="nav-right">
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+            <input type="color" id="accentPicker" value="#b784f5" title="Pick accent colour" style="display:none">
+            <button class="theme-toggle" id="accentBtn" title="Change accent colour">🎨</button>
+            <div class="avatar" onclick="window.location.href='dashboard.html'">U</div>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="page-container">
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <h2>Your Songs</h2>
+            <button class="btn-primary" id="openAddSong">+ Add Song</button>
+        </div>
+
+        <!-- STATUS TABS -->
+        <div class="status-tabs">
+            <button class="status-btn active" data-status="all">All</button>
+            <button class="status-btn" data-status="listening">Currently Listening</button>
+            <button class="status-btn" data-status="favourite">Favourites</button>
+        </div>
+
+        <!-- SEARCH + VIEW TOGGLE -->
+        <div class="toolbar">
+            <input type="text" class="search-bar" id="searchBar" placeholder="Search your songs...">
+            <div class="view-toggle">
+                <button class="toggle-btn active" id="gridBtn" title="Grid view">⊞</button>
+                <button class="toggle-btn" id="listBtn" title="List view">☰</button>
+            </div>
+        </div>
+
+        <!-- SONGS CONTAINER -->
+        <div class="songs-container grid-view" id="songsContainer">
+            <p class="empty-state" id="emptyState">No songs yet — add one above! 🎵</p>
+        </div>
+
+    </main>
+
+    <!-- ADD SONG MODAL -->
+    <div class="modal-overlay" id="addSongModal">
+        <div class="modal">
+            <h3>Add a Song</h3>
+
+            <!-- SEARCH -->
+            <div class="input-group">
+                <label>Search Spotify</label>
+                <input type="text" id="spotifySearch" placeholder="Search for a song or artist...">
+            </div>
+
+            <!-- SEARCH RESULTS -->
+            <div class="search-results" id="searchResults"></div>
+
+            <!-- SELECTED SONG PREVIEW -->
+            <div class="selected-song" id="selectedSong" style="display:none">
+                <img id="selectedCover" src="" alt="cover">
+                <div class="selected-info">
+                    <p id="selectedName" class="song-name"></p>
+                    <p id="selectedArtist" class="song-artist"></p>
+                    <p id="selectedAlbum" class="song-album"></p>
+                </div>
+            </div>
+
+            <!-- STATUS -->
+            <div class="input-group">
+                <label>Status</label>
+                <select id="songStatus">
+                    <option value="listening">Currently Listening</option>
+                    <option value="favourite">Favourite</option>
+                </select>
+            </div>
+
+            <div class="modal-btns">
+                <button type="button" class="btn-ghost" id="cancelAddSong">Cancel</button>
+                <button type="button" class="btn-primary" id="confirmAddSong" disabled>Add Song</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/library/songs.js"></script>
+    <script>
+    // ===== THEME TOGGLE WITH MEMORY =====
+        const toggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+
+            // 1. Check for a saved theme as soon as the script runs
+        const savedTheme = localStorage.getItem('cureations-theme') || 'light';
+        html.setAttribute('data-theme', savedTheme);
+        toggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+            // 2. Add the click listener to change and save the theme
+        toggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                // Apply it to the page
+            html.setAttribute('data-theme', newTheme);
+            toggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                
+                // Save it to the browser's memory so other tabs/refreshes can see it
+            localStorage.setItem('cureations-theme', newTheme);
+        });
+
+
+        // ===== ACCENT =====
+        const accentBtn = document.getElementById('accentBtn');
+        const accentPicker = document.getElementById('accentPicker');
+        accentBtn.addEventListener('click', () => accentPicker.click());
+        accentPicker.addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--accent', e.target.value);
+            localStorage.setItem('cureations-accent', e.target.value);
+        });
+        const savedAccent = localStorage.getItem('cureations-accent');
+        if (savedAccent) {
+            document.documentElement.style.setProperty('--accent', savedAccent);
+            accentPicker.value = savedAccent;
+        }
+
+        // ===== VIEW TOGGLE =====
+        const gridBtn = document.getElementById('gridBtn');
+        const listBtn = document.getElementById('listBtn');
+        const container = document.getElementById('songsContainer');
+        gridBtn.addEventListener('click', () => {
+            container.classList.add('grid-view');
+            container.classList.remove('list-view');
+            gridBtn.classList.add('active');
+            listBtn.classList.remove('active');
+        });
+        listBtn.addEventListener('click', () => {
+            container.classList.add('list-view');
+            container.classList.remove('grid-view');
+            listBtn.classList.add('active');
+            gridBtn.classList.remove('active');
+        });
+
+        // ===== STATUS TABS =====
+        document.querySelectorAll('.status-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                window.filterByStatus(btn.dataset.status);
+            });
+        });
+
+        // ===== SEARCH BAR =====
+        document.getElementById('searchBar').addEventListener('input', (e) => {
+            window.filterBySearch(e.target.value);
+        });
+
+        // ===== MODAL OPEN/CLOSE =====
+        document.getElementById('openAddSong').addEventListener('click', () => {
+            document.getElementById('addSongModal').classList.add('active');
+        });
+
+        document.getElementById('cancelAddSong').addEventListener('click', () => {
+            document.getElementById('addSongModal').classList.remove('active');
+            document.getElementById('spotifySearch').value = '';
+            document.getElementById('searchResults').classList.remove('active');
+            document.getElementById('searchResults').innerHTML = '';
+            document.getElementById('selectedSong').style.display = 'none';
+            document.getElementById('confirmAddSong').disabled = true;
+            selectedTrack = null;
+        });
+
+        // ===== SPOTIFY SEARCH =====
+        let selectedTrack = null;
+        let searchTimeout = null;
+
+        document.getElementById('spotifySearch').addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            const query = e.target.value.trim();
+            if (!query) {
+                document.getElementById('searchResults').classList.remove('active');
+                document.getElementById('searchResults').innerHTML = '';
+                return;
+            }
+            searchTimeout = setTimeout(async () => {
+                try {
+                    const res = await fetch(`http://localhost:3000/api/search/songs?q=${encodeURIComponent(query)}`);
+                    const data = await res.json();
+                    const resultsContainer = document.getElementById('searchResults');
+                    resultsContainer.innerHTML = '';
+                    if (data.tracks.length === 0) {
+                        resultsContainer.innerHTML = '<p style="padding:1rem; color:var(--text-secondary); font-size:0.85rem">No results found</p>';
+                    } else {
+                        data.tracks.forEach(track => {
+                            const item = document.createElement('div');
+                            item.className = 'search-result-item';
+                            item.innerHTML = `
+                                <img src="${track.cover}" alt="cover">
+                                <div class="result-info">
+                                    <p class="result-name">${track.name}</p>
+                                    <p>${track.artist} • ${track.album}</p>
+                                </div>
+                            `;
+                            item.addEventListener('click', () => {
+                                selectedTrack = track;
+                                document.getElementById('selectedName').textContent = track.name;
+                                document.getElementById('selectedArtist').textContent = track.artist;
+                                document.getElementById('selectedAlbum').textContent = track.album;
+                                document.getElementById('selectedCover').src = track.cover;
+                                document.getElementById('selectedSong').style.display = 'flex';
+                                document.getElementById('searchResults').classList.remove('active');
+                                document.getElementById('spotifySearch').value = track.name + ' — ' + track.artist;
+                                document.getElementById('confirmAddSong').disabled = false;
+                            });
+                            resultsContainer.appendChild(item);
+                        });
+                    }
+                    resultsContainer.classList.add('active');
+                } catch (err) {
+                    console.error('Search error:', err);
+                }
+            }, 400);
+        });
+
+        // ===== ADD SONG TO LIBRARY =====
+        document.getElementById('confirmAddSong').addEventListener('click', () => {
+            if (!selectedTrack) return;
+            const status = document.getElementById('songStatus').value;
+            window.addSongToLibrary({ ...selectedTrack, status });
+            document.getElementById('addSongModal').classList.remove('active');
+            document.getElementById('spotifySearch').value = '';
+            document.getElementById('searchResults').classList.remove('active');
+            document.getElementById('searchResults').innerHTML = '';
+            document.getElementById('selectedSong').style.display = 'none';
+            document.getElementById('confirmAddSong').disabled = true;
+            selectedTrack = null;
+        });
+    </script>
+
+</body>
+</html>

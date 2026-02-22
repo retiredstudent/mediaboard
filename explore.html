@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cureations — Explore</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/explore.css">
+</head>
+<body>
+
+    <!-- ===== TOP NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="nav-logo" onclick="window.location.href='index.html'">Cureations</div>
+        <div class="nav-tabs">
+            <a href="songs.html" class="tab"> SONGS</a>
+            <a href="movies.html" class="tab">MOVIES</a>
+            <a href="books.html" class="tab">BOOKS</a>
+            <a href="explore.html" class="tab">EXPLORE</a>
+        </div>
+        <div class="nav-right">
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+            <input type="color" id="accentPicker" value="#b784f5" title="Pick accent colour" style="display:none">
+            <button class="theme-toggle" id="accentBtn" title="Change accent colour">🎨</button>
+            <div class="avatar" onclick="window.location.href='dashboard.html'">U</div>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="page-container">
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <h2>Explore</h2>
+            <p class="page-sub">Discover what others are into</p>
+        </div>
+
+        <!-- SEARCH -->
+        <div class="search-wrapper">
+            <input type="text" class="search-bar" id="userSearch" placeholder="Search users...">
+        </div>
+
+        <!-- USERS GRID -->
+        <div class="users-grid" id="usersGrid"></div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // ===== THEME =====
+            const toggle = document.getElementById('themeToggle');
+            const html = document.documentElement;
+            const savedTheme = localStorage.getItem('cureations-theme') || 'light';
+            html.setAttribute('data-theme', savedTheme);
+            toggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+            toggle.addEventListener('click', () => {
+                const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                html.setAttribute('data-theme', newTheme);
+                toggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                localStorage.setItem('cureations-theme', newTheme);
+            });
+
+            // ===== ACCENT =====
+            const accentBtn = document.getElementById('accentBtn');
+            const accentPicker = document.getElementById('accentPicker');
+            accentBtn.addEventListener('click', () => accentPicker.click());
+            accentPicker.addEventListener('input', (e) => {
+                document.documentElement.style.setProperty('--accent', e.target.value);
+                localStorage.setItem('cureations-accent', e.target.value);
+            });
+            const savedAccent = localStorage.getItem('cureations-accent');
+            if (savedAccent) {
+                document.documentElement.style.setProperty('--accent', savedAccent);
+                accentPicker.value = savedAccent;
+            }
+
+            // ===== FETCH USERS =====
+            const usersGrid = document.getElementById('usersGrid');
+
+            async function fetchUsers(query = '') {
+                try {
+                    usersGrid.innerHTML = '<p style="color:var(--text-secondary); padding: 1rem">Loading...</p>';
+                    const res = await fetch(`http://localhost:3000/api/users/search?q=${encodeURIComponent(query)}`);
+                    const data = await res.json();
+
+                    usersGrid.innerHTML = '';
+
+                    if (!data.users || data.users.length === 0) {
+                        usersGrid.innerHTML = '<p style="color:var(--text-secondary); padding: 1rem">No users found</p>';
+                        return;
+                    }
+
+                    data.users.forEach(user => {
+                        const card = document.createElement('div');
+                        card.className = 'user-card';
+                        card.innerHTML = `
+                            <div class="user-avatar">${user.username[0].toUpperCase()}</div>
+                            <div class="user-info">
+                                <p class="user-name">${user.username}</p>
+                                <p class="user-bio">${user.bio || 'No bio yet ✨'}</p>
+                            </div>
+                        `;
+                        card.addEventListener('click', () => {
+                            window.location.href = `profile.html?id=${user.id}`;
+                        });
+                        usersGrid.appendChild(card);
+                    });
+
+                } catch (err) {
+                    usersGrid.innerHTML = '<p style="color:var(--text-secondary); padding: 1rem">Could not load users — is the server running?</p>';
+                    console.error('Error fetching users:', err);
+                }
+            }
+
+            // Load all users on page load
+            fetchUsers();
+
+            // ===== SEARCH =====
+            const searchInput = document.getElementById('userSearch');
+            let searchTimeout;
+            searchInput.addEventListener('input', () => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    fetchUsers(searchInput.value.trim());
+                }, 300);
+            });
+
+        });
+    </script>
+
+</body>
+</html>

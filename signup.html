@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cureations — Sign Up</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="nav-logo" onclick="window.location.href='index.html'">Cureations</div>
+        <div class="nav-links">
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+            <input type="color" id="accentPicker" value="#b784f5" title="Pick accent colour" style="display:none">
+            <button class="theme-toggle" id="accentBtn" title="Change accent colour">🎨</button>
+        </div>
+    </nav>
+
+    <!-- ===== SIGNUP CARD ===== -->
+    <main class="auth-container">
+        <div class="auth-card">
+            <h2 class="auth-title">Create your space</h2>
+            <p class="auth-sub">Join Cureations and start curating</p>
+
+            <div class="auth-form">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="yourcoolname">
+                </div>
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="you@example.com">
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••">
+                </div>
+                <div class="input-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" placeholder="••••••••">
+                </div>
+                <button class="btn-primary large full-width">Sign up</button>
+            </div>
+
+            <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+        </div>
+    </main>
+
+    <script>
+        document.querySelector('.btn-primary.large.full-width').addEventListener('click', async () => {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm-password').value;
+
+            if (!username || !email || !password || !confirm) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (password !== confirm) {
+                alert('Passwords do not match');
+                return;
+            }
+
+            try {
+                const res = await fetch('http://localhost:3000/api/auth/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const data = await res.json();
+
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    // Save user info and redirect to dashboard
+                    localStorage.setItem('cureations-user', JSON.stringify(data.user));
+                    window.location.href = 'dashboard.html';
+                }
+            } catch (err) {
+                alert('Something went wrong, please try again');
+            }
+        });
+        const toggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+
+        toggle.addEventListener('click', () => {
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            toggle.textContent = isDark ? '🌙' : '☀️';
+        });
+
+        // ===== ACCENT COLOUR PICKER =====
+        const accentBtn = document.getElementById('accentBtn');
+        const accentPicker = document.getElementById('accentPicker');
+
+        accentBtn.addEventListener('click', () => accentPicker.click());
+
+        accentPicker.addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--accent', e.target.value);
+            localStorage.setItem('cureations-accent', e.target.value);
+        });
+
+        // Load saved accent colour
+        const savedAccent = localStorage.getItem('cureations-accent');
+        if (savedAccent) {
+            document.documentElement.style.setProperty('--accent', savedAccent);
+            accentPicker.value = savedAccent;
+        }
+    </script>
+
+</body>
+</html>

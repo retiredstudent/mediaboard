@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cureations — Profile</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/profile.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-logo" onclick="window.location.href='index.html'">Cureations</div>
+        <div class="nav-tabs">
+            <a href="songs.html" class="tab">SONGS</a>
+            <a href="movies.html" class="tab">MOVIES</a>
+            <a href="books.html" class="tab">BOOKS</a>
+            <a href="explore.html" class="tab">EXPLORE</a>
+        </div>
+        <div class="nav-right">
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+            <input type="color" id="accentPicker" value="#b784f5" title="Pick accent colour" style="display:none">
+            <button class="theme-toggle" id="accentBtn" title="Change accent colour">🎨</button>
+            <div class="avatar" onclick="window.location.href='dashboard.html'">U</div>
+        </div>
+    </nav>
+
+    <main class="profile-container">
+
+        <!-- BACK LINK -->
+        <a href="explore.html" class="back-link">← Back to Explore</a>
+
+        <!-- PROFILE SECTION -->
+        <section class="profile-section">
+            <div class="profile-pic-wrapper">
+                <img id="profile-pic" class="profile-pic" src="assets/default-avatar.png" alt="Profile">
+            </div>
+            <div class="profile-info">
+                <div class="profile-name-row">
+                    <h2 class="profile-username" id="profile-name">@username</h2>
+                    <button class="btn-follow" id="followBtn" style="display:none">Follow</button>
+                    <button id="edit-profile-btn" style="display:none" onclick="window.location.href='dashboard.html'">Edit Profile</button>
+                </div>
+                <p class="profile-bio" id="profile-bio">Loading...</p>
+                <div class="profile-stats">
+                    <div class="stat"><span class="stat-num" id="statSongs">0</span><span class="stat-label">Songs</span></div>
+                    <div class="stat"><span class="stat-num" id="statMovies">0</span><span class="stat-label">Movies</span></div>
+                    <div class="stat"><span class="stat-num" id="statBooks">0</span><span class="stat-label">Books</span></div>
+                    <div class="stat"><span class="stat-num" id="statFollowers">0</span><span class="stat-label">Followers</span></div>
+                    <div class="stat"><span class="stat-num" id="statFollowing">0</span><span class="stat-label">Following</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MOODBOARD CANVAS (view only) -->
+        <section class="canvas-section">
+            <div class="canvas-wrapper">
+                <div class="canvas-readonly-badge">View only</div>
+                <canvas id="profileCanvas"></canvas>
+            </div>
+        </section>
+
+        <!-- MEDIA LIBRARY -->
+        <section class="library-section">
+
+            <!-- Tabs -->
+            <div class="lib-tabs">
+                <button class="lib-tab active" data-tab="songs">🎵 Songs <span class="tab-count" id="countSongs">0</span></button>
+                <button class="lib-tab" data-tab="movies">🎬 Movies <span class="tab-count" id="countMovies">0</span></button>
+                <button class="lib-tab" data-tab="books">📚 Books <span class="tab-count" id="countBooks">0</span></button>
+            </div>
+
+            <!-- View toggle -->
+            <div class="view-toggle">
+                <button class="view-btn active" id="gridBtn" title="Grid">⊞</button>
+                <button class="view-btn" id="listBtn" title="List">≡</button>
+            </div>
+
+            <!-- Panels (filled dynamically) -->
+            <div class="tab-panel active" id="panel-songs"></div>
+            <div class="tab-panel" id="panel-movies"></div>
+            <div class="tab-panel" id="panel-books"></div>
+
+        </section>
+    </main>
+
+    <script>
+        const API = 'http://localhost:3000';
+
+        // ===== THEME =====
+        const toggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        const savedTheme = localStorage.getItem('cureations-theme') || 'light';
+        html.setAttribute('data-theme', savedTheme);
+        toggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        toggle.addEventListener('click', () => {
+            const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            toggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('cureations-theme', newTheme);
+        });
+
+        // ===== ACCENT =====
+        const accentBtn = document.getElementById('accentBtn');
+        const accentPicker = document.getElementById('accentPicker');
+        accentBtn.addEventListener('click', () => accentPicker.click());
+        accentPicker.addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--accent', e.target.value);
+            localStorage.setItem('cureations-accent', e.target.value);
+        });
+        const savedAccent = localStorage.getItem('cureations-accent');
+        if (savedAccent) {
+            document.documentElement.style.setProperty('--accent', savedAccent);
+            accentPicker.value = savedAccent;
+        }
+
+        // ===== TAB LOGIC =====
+        document.querySelectorAll('.lib-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.lib-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // ===== VIEW TOGGLE =====
+        const gridBtn = document.getElementById('gridBtn');
+        const listBtn = document.getElementById('listBtn');
+        gridBtn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-panel').forEach(p => {
+                p.classList.add('grid-view');
+                p.classList.remove('list-view');
+            });
+            gridBtn.classList.add('active');
+            listBtn.classList.remove('active');
+        });
+        listBtn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-panel').forEach(p => {
+                p.classList.add('list-view');
+                p.classList.remove('grid-view');
+            });
+            listBtn.classList.add('active');
+            gridBtn.classList.remove('active');
+        });
+
+        // ===== CANVAS =====
+        const canvas = new fabric.Canvas('profileCanvas', { selection: false, interactive: false });
+        function buildCanvas() {
+            const wrapper = document.querySelector('.canvas-wrapper');
+            canvas.setWidth(wrapper.clientWidth);
+            canvas.setHeight(500);
+            canvas.renderAll();
+        }
+        window.addEventListener('resize', buildCanvas);
+
+        // ===== RENDER MEDIA PANEL =====
+        const statusLabels = {
+            favourite: '♥ Favourites',
+            listening: '▶ Currently Listening',
+            watched: '✓ Watched',
+            watchlist: '⊞ Watchlist',
+            reading: '📖 Currently Reading',
+            wanttoread: '📋 Want to Read'
+        };
+
+        const statusClasses = {
+            favourite: 'fav',
+            listening: 'listening',
+            watched: 'watched',
+            watchlist: 'watchlist',
+            reading: 'reading',
+            wanttoread: 'reading'
+        };
+
+        function renderMediaPanel(panelId, items, type) {
+            const panel = document.getElementById(panelId);
+            panel.innerHTML = '';
+
+            if (!items || items.length === 0) {
+                panel.innerHTML = '<p style="color:var(--text-secondary); padding:1rem">Nothing here yet</p>';
+                return;
+            }
+
+            const grouped = {};
+            items.forEach(item => {
+                const status = item.status || 'other';
+                if (!grouped[status]) grouped[status] = [];
+                grouped[status].push(item);
+            });
+
+            Object.entries(grouped).forEach(([status, statusItems]) => {
+                const group = document.createElement('div');
+                group.className = 'status-group';
+
+                const pill = document.createElement('div');
+                pill.className = `status-pill ${statusClasses[status] || ''}`;
+                pill.textContent = statusLabels[status] || status;
+                group.appendChild(pill);
+
+                const itemsDiv = document.createElement('div');
+                itemsDiv.className = 'media-items';
+
+                statusItems.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'media-card';
+                    const title = item.name || item.title;
+                    const sub = item.artist || item.director || item.author || '';
+                    const cover = item.cover;
+                    const emoji = type === 'song' ? '♪' : type === 'movie' ? '🎬' : '📚';
+
+                    card.innerHTML = `
+                        <div class="media-art ${type === 'book' ? 'book-art' : ''}" style="${cover
+                            ? `background:url(${cover}) center/cover no-repeat`
+                            : `background:linear-gradient(135deg, var(--accent), #1a1a2e)`}">
+                            ${cover ? '' : emoji}
+                        </div>
+                        <div class="media-meta">
+                            <div class="media-title">${title}</div>
+                            <div class="media-sub">${sub}</div>
+                        </div>
+                        <div class="media-badge ${statusClasses[status] || ''}">
+                            ${status === 'favourite' ? '♥' : status === 'listening' ? '▶' : status === 'watched' ? '✓' : '📖'}
+                        </div>
+                    `;
+                    itemsDiv.appendChild(card);
+                });
+
+                group.appendChild(itemsDiv);
+                panel.appendChild(group);
+            });
+        }
+
+        // ===== LOAD PROFILE =====
+        async function loadProfile() {
+            const params = new URLSearchParams(window.location.search);
+            const userIdInUrl = params.get('id');
+            const loggedInUser = JSON.parse(localStorage.getItem('cureations-user'));
+
+            let targetUserId = userIdInUrl;
+            let isOwnProfile = false;
+
+            if (!userIdInUrl || (loggedInUser && userIdInUrl === loggedInUser.id)) {
+                targetUserId = loggedInUser?.id;
+                isOwnProfile = true;
+            }
+
+            if (!targetUserId) {
+                document.getElementById('profile-name').textContent = 'User not found';
+                return;
+            }
+
+            try {
+                // Fetch user, stats and media all at once
+                const [userRes, statsRes, songsRes, moviesRes, booksRes] = await Promise.all([
+                    fetch(`${API}/api/users/${targetUserId}`),
+                    fetch(`${API}/api/users/${targetUserId}/stats`),
+                    fetch(`${API}/api/users/${targetUserId}/songs`),
+                    fetch(`${API}/api/users/${targetUserId}/movies`),
+                    fetch(`${API}/api/users/${targetUserId}/books`)
+                ]);
+
+                const { user } = await userRes.json();
+                const stats = await statsRes.json();
+                const { songs } = await songsRes.json();
+                const { movies } = await moviesRes.json();
+                const { books } = await booksRes.json();
+
+                // Render profile info
+                if (user) {
+                    document.getElementById('profile-name').textContent = `@${user.username}`;
+                    document.getElementById('profile-bio').textContent = user.bio || 'No bio yet ✨';
+                    if (user.avatar_url) {
+                        document.getElementById('profile-pic').src = user.avatar_url;
+                    }
+                    document.title = `@${user.username} — Cureations`;
+                }
+
+                // Render stats
+                document.getElementById('statSongs').textContent = stats.songs || 0;
+                document.getElementById('statMovies').textContent = stats.movies || 0;
+                document.getElementById('statBooks').textContent = stats.books || 0;
+                document.getElementById('statFollowers').textContent = stats.followers || 0;
+                document.getElementById('statFollowing').textContent = stats.following || 0;
+
+                // Update tab counts
+                document.getElementById('countSongs').textContent = songs?.length || 0;
+                document.getElementById('countMovies').textContent = movies?.length || 0;
+                document.getElementById('countBooks').textContent = books?.length || 0;
+
+                // Render media panels
+                renderMediaPanel('panel-songs', songs, 'song');
+                renderMediaPanel('panel-movies', movies, 'movie');
+                renderMediaPanel('panel-books', books, 'book');
+
+                // Show correct buttons
+                if (isOwnProfile) {
+                    document.getElementById('edit-profile-btn').style.display = 'block';
+                    document.getElementById('followBtn').style.display = 'none';
+                } else {
+                    document.getElementById('followBtn').style.display = 'block';
+                    document.getElementById('edit-profile-btn').style.display = 'none';
+                }
+
+                // Build canvas
+                buildCanvas();
+
+            } catch (err) {
+                console.error('Error loading profile:', err);
+            }
+        }
+
+        // ===== FOLLOW BUTTON =====
+        let following = false;
+        document.getElementById('followBtn').addEventListener('click', () => {
+            following = !following;
+            const btn = document.getElementById('followBtn');
+            btn.textContent = following ? 'Following' : 'Follow';
+            btn.classList.toggle('following', following);
+            const count = document.getElementById('statFollowers');
+            count.textContent = following
+                ? parseInt(count.textContent) + 1
+                : parseInt(count.textContent) - 1;
+        });
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+
+</body>
+</html>

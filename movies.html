@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cureations — Movies</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/movies.css">
+</head>
+<body>
+
+    <!-- ===== TOP NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="nav-logo" onclick="window.location.href='index.html'">Cureations</div>
+        <div class="nav-tabs">
+            <a href="songs.html" class="tab"> SONGS</a>
+            <a href="movies.html" class="tab">MOVIES</a>
+            <a href="books.html" class="tab">BOOKS</a>
+            <a href="explore.html" class="tab">EXPLORE</a>
+        </div>
+        <div class="nav-right">
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+            <input type="color" id="accentPicker" value="#b784f5" title="Pick accent colour" style="display:none">
+            <button class="theme-toggle" id="accentBtn" title="Change accent colour">🎨</button>
+            <div class="avatar" onclick="window.location.href='dashboard.html'">U</div>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="page-container">
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <h2>Your Movies</h2>
+            <button class="btn-primary">+ Add Movie</button>
+        </div>
+
+        <!-- STATUS TABS -->
+        <div class="status-tabs">
+            <button class="status-btn active" data-status="all">All</button>
+            <button class="status-btn" data-status="watched">Watched</button>
+            <button class="status-btn" data-status="watchlist">Watchlist</button>
+            <button class="status-btn" data-status="favourites">Favourites</button>
+        </div>
+        
+      
+
+        <!-- SEARCH + VIEW TOGGLE -->
+        <div class="toolbar">
+            <input type="text" class="search-bar" placeholder="Search your movies...">
+            <div class="view-toggle">
+                <button class="toggle-btn active" id="gridBtn" title="Grid view">⊞</button>
+                <button class="toggle-btn" id="listBtn" title="List view">☰</button>
+            </div>
+        </div>
+
+        <!-- MOVIES CONTAINER -->
+        <div class="movies-container grid-view" id="moviesContainer">
+
+            <div class="movie-card">
+                <div class="movie-poster">🎬</div>
+                <div class="movie-info">
+                    <p class="movie-title">Inception</p>
+                    <p class="movie-director">Christopher Nolan</p>
+                    <p class="movie-year">2010</p>
+                    <p class="movie-genre">Sci-Fi / Thriller</p>
+                </div>
+                <button class="fav-btn" title="Favourite">♡</button>
+            </div>
+
+            <div class="movie-card">
+                <div class="movie-poster">🎬</div>
+                <div class="movie-info">
+                    <p class="movie-title">Parasite</p>
+                    <p class="movie-director">Bong Joon-ho</p>
+                    <p class="movie-year">2019</p>
+                    <p class="movie-genre">Thriller / Drama</p>
+                </div>
+                <button class="fav-btn" title="Favourite">♡</button>
+            </div>
+
+            <div class="movie-card">
+                <div class="movie-poster">🎬</div>
+                <div class="movie-info">
+                    <p class="movie-title">The Grand Budapest Hotel</p>
+                    <p class="movie-director">Wes Anderson</p>
+                    <p class="movie-year">2014</p>
+                    <p class="movie-genre">Comedy / Drama</p>
+                </div>
+                <button class="fav-btn" title="Favourite">♡</button>
+            </div>
+
+            <div class="movie-card">
+                <div class="movie-poster">🎬</div>
+                <div class="movie-info">
+                    <p class="movie-title">Interstellar</p>
+                    <p class="movie-director">Christopher Nolan</p>
+                    <p class="movie-year">2014</p>
+                    <p class="movie-genre">Sci-Fi / Adventure</p>
+                </div>
+                <button class="fav-btn" title="Favourite">♡</button>
+            </div>
+
+            <div class="movie-card">
+                <div class="movie-poster">🎬</div>
+                <div class="movie-info">
+                    <p class="movie-title">Amélie</p>
+                    <p class="movie-director">Jean-Pierre Jeunet</p>
+                    <p class="movie-year">2001</p>
+                    <p class="movie-genre">Romance / Comedy</p>
+                </div>
+                <button class="fav-btn" title="Favourite">♡</button>
+            </div>
+
+            <div class="movie-card">
+                <div class="movie-poster">🎬</div>
+                <div class="movie-info">
+                    <p class="movie-title">Everything Everywhere All at Once</p>
+                    <p class="movie-director">Daniels</p>
+                    <p class="movie-year">2022</p>
+                    <p class="movie-genre">Sci-Fi / Comedy</p>
+                </div>
+                <button class="fav-btn" title="Favourite">♡</button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+           // ===== THEME TOGGLE WITH MEMORY =====
+        const toggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+
+            // 1. Check for a saved theme as soon as the script runs
+        const savedTheme = localStorage.getItem('cureations-theme') || 'light';
+        html.setAttribute('data-theme', savedTheme);
+        toggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+            // 2. Add the click listener to change and save the theme
+        toggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                // Apply it to the page
+            html.setAttribute('data-theme', newTheme);
+            toggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                
+                // Save it to the browser's memory so other tabs/refreshes can see it
+            localStorage.setItem('cureations-theme', newTheme);
+        });
+           // ===== ACCENT COLOUR PICKER =====
+        const accentBtn = document.getElementById('accentBtn');
+        const accentPicker = document.getElementById('accentPicker');
+
+        accentBtn.addEventListener('click', () => accentPicker.click());
+
+        accentPicker.addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--accent', e.target.value);
+            localStorage.setItem('cureations-accent', e.target.value);
+        });
+
+        // Load saved accent colour
+        const savedAccent = localStorage.getItem('cureations-accent');
+        if (savedAccent) {
+            document.documentElement.style.setProperty('--accent', savedAccent);
+            accentPicker.value = savedAccent;
+        }
+
+        // View toggle
+        const gridBtn = document.getElementById('gridBtn');
+        const listBtn = document.getElementById('listBtn');
+        const container = document.getElementById('moviesContainer');
+
+        gridBtn.addEventListener('click', () => {
+            container.classList.add('grid-view');
+            container.classList.remove('list-view');
+            gridBtn.classList.add('active');
+            listBtn.classList.remove('active');
+        });
+
+        listBtn.addEventListener('click', () => {
+            container.classList.add('list-view');
+            container.classList.remove('grid-view');
+            listBtn.classList.add('active');
+            gridBtn.classList.remove('active');
+        });
+
+        // Status tabs
+        const statusBtns = document.querySelectorAll('.status-btn');
+        statusBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                statusBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // Favourite toggle
+        document.querySelectorAll('.fav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.textContent = btn.textContent === '♡' ? '♥' : '♡';
+                btn.classList.toggle('faved');
+            });
+        });
+    </script>
+
+</body>
+</html>

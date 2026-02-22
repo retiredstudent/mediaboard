@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <script>
+        const GOOGLE_FONTS_API_KEY = 'AIzaSyDeVsWaQ0yx-Ip_8EbB4326pb3TxU4C7y0';
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cureations — Dashboard</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+</head>
+<body>
+
+    <!-- ===== TOP NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="nav-logo" onclick="window.location.href='index.html'">Cureations</div>
+        <div class="nav-tabs">
+            <a href="songs.html" class="tab"> SONGS</a>
+            <a href="movies.html" class="tab">MOVIES</a>
+            <a href="books.html" class="tab">BOOKS</a>
+            <a href="explore.html" class="tab">EXPLORE</a>
+        </div>
+        <div class="nav-right">
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+            <input type="color" id="accentPicker" value="#b784f5" title="Pick accent colour" style="display:none">
+            <button class="theme-toggle" id="accentBtn" title="Change accent colour">🎨</button>
+            <div class="avatar" onclick="window.location.href='dashboard.html'">U</div>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="dashboard-container">
+
+        <!-- ===== PROFILE SECTION ===== -->
+        <section class="profile-section">
+            <div class="profile-left">
+                <div class="profile-pic-wrapper">
+                    <div class="profile-pic">U</div>
+                    <button class="edit-pic-btn" id="editPicBtn">✏️</button>
+                    <input type="file" id="picUpload" name="avatar" hidden>
+                </div>
+            </div>
+            <div class="profile-info">
+                <div class="profile-name-row">
+                    <h2 class="profile-username">username</h2>
+                    <button class="btn-edit" id="editProfileBtn">Edit Profile</button>
+                </div>
+                <p class="profile-bio" id="profileBio">Your bio goes here — tell the world what you're into ✨</p>
+                <div class="profile-stats">
+                    <div class="stat">
+                        <span class="stat-num">0</span>
+                        <span class="stat-label">Movies</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-num">0</span>
+                        <span class="stat-label">Books</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-num">0</span>
+                        <span class="stat-label">Songs</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-num">0</span>
+                        <span class="stat-label">Followers</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-num">0</span>
+                        <span class="stat-label">Following</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== EDIT PROFILE MODAL ===== -->
+        <div class="modal-overlay" id="editModal">
+            <div class="modal">
+                <h3>Edit Profile</h3>
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="editUsername" placeholder="username">
+                </div>
+                <div class="input-group">
+                    <label>Bio</label>
+                    <textarea id="editBio" rows="3" placeholder="Tell the world what you're into..."></textarea>
+                </div>
+                <div class="modal-btns">
+                    <button class="btn-ghost" id="cancelEditBtn">Cancel</button>
+                    <button class="btn-primary" id="saveEditBtn">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CANVAS SECTION ===== -->
+        <section class="canvas-section">
+            <div class="canvas-wrapper">
+                <canvas id="moodboard"></canvas>
+            </div>
+            <!-- RIGHT TOOLBAR -->
+            <div class="canvas-toolbar">
+                <p class="toolbar-title">Canvas</p>
+
+                <button class="tool-btn" id="addTextBtn">Text</button>
+                <button class="tool-btn" id="addImageBtn">Image</button>
+                <input type="file" id="imageUpload" accept="image/*" style="display:none">
+                <button class="tool-btn" id="addStickerBtn">Sticker</button>
+                <button class="tool-btn" id="addNoteBtn">Note</button>
+
+                <hr class="toolbar-divider">
+
+                <button class="tool-btn" id="addBgBtn">BG</button>
+
+                <hr class="toolbar-divider">
+
+                <button class="tool-btn" id="deleteBtn">Delete</button>
+                <button class="tool-btn" id="clearBtn">Clear</button>
+
+                <hr class="toolbar-divider">
+
+                <button class="tool-btn" id="saveCanvasBtn">Save</button>
+            </div>
+        </section>
+
+        <!-- ===== NOTE CUSTOMIZER POPUP ===== -->
+        <div class="note-popup" id="notePopup">
+            <p class="popup-title">Customize Note</p>
+
+            <div class="popup-group">
+                <label>Color</label>
+                <div class="color-options">
+                    <button class="color-opt active" data-color="#fef08a" style="background:#fef08a"></button>
+                    <button class="color-opt" data-color="#86efac" style="background:#86efac"></button>
+                    <button class="color-opt" data-color="#93c5fd" style="background:#93c5fd"></button>
+                    <button class="color-opt" data-color="#f9a8d4" style="background:#f9a8d4"></button>
+                    <button class="color-opt" data-color="#fdba74" style="background:#fdba74"></button>
+                    <button class="color-opt" data-color="#e9d5ff" style="background:#e9d5ff"></button>
+                </div>
+            </div>
+
+            <div class="popup-group">
+                <label>Font</label>
+                <div class="font-search-wrapper">
+                    <input type="text" id="noteFontSearch" class="font-search" placeholder="Search fonts...">
+                    <div class="font-dropdown" id="noteFontDropdown"></div>
+                    <input type="hidden" id="noteFontSelect" value="Inter">
+                </div>
+            </div>
+
+            <button class="btn-primary full-width" id="dropNoteBtn">Add Note</button>
+        </div>
+
+        <!-- ===== TEXT CUSTOMIZER POPUP ===== -->
+        <div class="text-popup" id="textPopup">
+            <p class="popup-title">Customize Text</p>
+
+            <div class="popup-group">
+                <label>Font</label>
+                <div class="font-search-wrapper">
+                    <input type="text" id="textFontSearch" class="font-search" placeholder="Search fonts...">
+                    <div class="font-dropdown" id="textFontDropdown"></div>
+                    <input type="hidden" id="textFontSelect" value="Inter">
+                </div>
+            </div>
+
+            <div class="popup-group">
+                <label>Size</label>
+                <select id="textSizeSelect">
+                    <option value="14">Small</option>
+                    <option value="20" selected>Medium</option>
+                    <option value="28">Large</option>
+                    <option value="40">X-Large</option>
+                </select>
+            </div>
+
+            <div class="popup-group">
+                <label>Color</label>
+                <div class="color-options">
+                    <button class="text-color-opt active" data-color="#111111" style="background:#111111"></button>
+                    <button class="text-color-opt" data-color="#ffffff" style="background:#ffffff; border: 1px solid #ccc"></button>
+                    <button class="text-color-opt" data-color="#b784f5" style="background:#b784f5"></button>
+                    <button class="text-color-opt" data-color="#f43f5e" style="background:#f43f5e"></button>
+                    <button class="text-color-opt" data-color="#3b82f6" style="background:#3b82f6"></button>
+                    <button class="text-color-opt" data-color="#22c55e" style="background:#22c55e"></button>
+                </div>
+            </div>
+
+            <button class="btn-primary full-width" id="dropTextBtn">Add Text</button>
+        </div>
+        <!-- ===== BACKGROUND POPUP ===== -->
+        <div class="bg-popup" id="bgPopup">
+            <p class="popup-title">Background</p>
+
+            <!-- TABS -->
+            <div class="bg-tabs">
+                <button class="bg-tab active" data-target="canvas">Canvas</button>
+                <button class="bg-tab" data-target="page">Page</button>
+            </div>
+
+            <!-- TYPE SELECTOR -->
+            <div class="popup-group">
+                <label>Type</label>
+                <div class="bg-type-options">
+                    <button class="bg-type-btn active" data-type="solid">Solid</button>
+                    <button class="bg-type-btn" data-type="gradient">Gradient</button>
+                    <button class="bg-type-btn" data-type="glitter">Glitter</button>
+                    <button class="bg-type-btn" data-type="dots">Dots</button>
+                    <button class="bg-type-btn" data-type="grid">Grid</button>
+                    <button class="bg-type-btn" data-type="noise">Noise</button>
+                </div>
+            </div>
+
+            <!-- SOLID OPTIONS -->
+            <div class="bg-options" id="solidOptions">
+                <div class="popup-group">
+                    <label>Color</label>
+                    <input type="color" id="solidColor" value="#ffffff">
+                </div>
+            </div>
+
+            <!-- GRADIENT OPTIONS -->
+            <div class="bg-options" id="gradientOptions" style="display:none">
+                <div class="popup-group">
+                    <label>Color 1</label>
+                    <input type="color" id="gradColor1" value="#b784f5">
+                </div>
+                <div class="popup-group">
+                    <label>Color 2</label>
+                    <input type="color" id="gradColor2" value="#93c5fd">
+                </div>
+                <div class="popup-group">
+                    <label>Direction</label>
+                    <select id="gradDirection">
+                        <option value="to right">Horizontal</option>
+                        <option value="to bottom">Vertical</option>
+                        <option value="to bottom right">Diagonal</option>
+                        <option value="135deg">Diagonal 2</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- GLITTER OPTIONS -->
+            <div class="bg-options" id="glitterOptions" style="display:none">
+                <div class="popup-group">
+                    <label>Base Color</label>
+                    <input type="color" id="glitterColor" value="#1a1a2e">
+                </div>
+            </div>
+
+            <!-- DOTS OPTIONS -->
+            <div class="bg-options" id="dotsOptions" style="display:none">
+                <div class="popup-group">
+                    <label>Background</label>
+                    <input type="color" id="dotsBg" value="#ffffff">
+                </div>
+                <div class="popup-group">
+                    <label>Dot Color</label>
+                    <input type="color" id="dotsFg" value="#e0e0e0">
+                </div>
+            </div>
+
+            <!-- GRID OPTIONS -->
+            <div class="bg-options" id="gridOptions" style="display:none">
+                <div class="popup-group">
+                    <label>Background</label>
+                    <input type="color" id="gridBg" value="#ffffff">
+                </div>
+                <div class="popup-group">
+                    <label>Line Color</label>
+                    <input type="color" id="gridFg" value="#e0e0e0">
+                </div>
+            </div>
+
+            <!-- NOISE OPTIONS -->
+            <div class="bg-options" id="noiseOptions" style="display:none">
+                <div class="popup-group">
+                    <label>Base Color</label>
+                    <input type="color" id="noiseColor" value="#f5f5f5">
+                </div>
+            </div>
+
+            <button class="btn-primary full-width" id="applyBgBtn">Apply</button>
+        </div>
+
+    </main>
+
+    <script>
+        // Automatically load user data from the server on page load
+        async function initProfile() {
+            try {
+                // This asks the server "Who am I?" and gets your bio/username back
+                const response = await fetch('http://localhost:3000/api/auth/me', { 
+                    credentials: 'include' 
+                });
+                
+                if (response.ok) {
+                    const { user } = await response.json();
+                    
+                    // 1. Update the display text on the dashboard
+                    if (user.username) {
+                        document.querySelector('.profile-username').textContent = user.username;
+                    }
+                    if (user.bio) {
+                        document.getElementById('profileBio').textContent = user.bio;
+                    }
+                    if (user.avatar_url) {
+                        const profilePic = document.querySelector('.profile-pic');
+                        profilePic.style.backgroundImage = `url(${user.avatar_url})`;
+                        profilePic.style.backgroundSize = 'cover';
+                        profilePic.textContent = '';
+                    }
+
+                    // 2. Update the input fields inside the 'Edit Modal' 
+                    // This ensures when you click 'Edit', the current bio is already there
+                    document.getElementById('editUsername').value = user.username || "";
+                    document.getElementById('editBio').value = user.bio || "";
+                }
+            } catch (err) {
+                console.error("Failed to load profile:", err);
+            }
+        }
+
+        // Call it!
+        initProfile();
+        
+  
+        document.addEventListener('DOMContentLoaded', () => {
+            // ===== THEME TOGGLE WITH MEMORY =====
+            const toggle = document.getElementById('themeToggle');
+            const html = document.documentElement;
+
+            // 1. Check for a saved theme as soon as the script runs
+            const savedTheme = localStorage.getItem('cureations-theme') || 'light';
+            html.setAttribute('data-theme', savedTheme);
+            toggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+            // 2. Add the click listener to change and save the theme
+            toggle.addEventListener('click', () => {
+                const currentTheme = html.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                // Apply it to the page
+                html.setAttribute('data-theme', newTheme);
+                toggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                
+                // Save it to the browser's memory so other tabs/refreshes can see it
+                localStorage.setItem('cureations-theme', newTheme);
+            });
+            // ===== ACCENT COLOUR PICKER =====
+            const accentBtn = document.getElementById('accentBtn');
+            const accentPicker = document.getElementById('accentPicker');
+
+            accentBtn.addEventListener('click', () => accentPicker.click());
+
+            accentPicker.addEventListener('input', (e) => {
+                document.documentElement.style.setProperty('--accent', e.target.value);
+                localStorage.setItem('cureations-accent', e.target.value);
+            });
+
+            // Load saved accent colour
+            const savedAccent = localStorage.getItem('cureations-accent');
+            if (savedAccent) {
+                document.documentElement.style.setProperty('--accent', savedAccent);
+                accentPicker.value = savedAccent;
+            }
+
+            // ===== EDIT PROFILE =====
+            const editModal = document.getElementById('editModal');
+            const editProfileBtn = document.getElementById('editProfileBtn');
+            const cancelEditBtn = document.getElementById('cancelEditBtn');
+            const saveEditBtn = document.getElementById('saveEditBtn');
+            const profileBio = document.getElementById('profileBio');
+
+            editProfileBtn.addEventListener('click', () => editModal.classList.add('active'));
+            cancelEditBtn.addEventListener('click', () => editModal.classList.remove('active'));
+            saveEditBtn.addEventListener('click', async () => {
+                const newUsername = document.getElementById('editUsername').value;
+                const newBio = document.getElementById('editBio').value;
+
+                try {
+                    const response = await fetch('http://localhost:3000/api/auth/update', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include', // <--- ADD THIS LINE
+                    body: JSON.stringify({ 
+                        username: newUsername, 
+                        bio: newBio 
+                    })
+                });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        // Update the screen text
+                        if (newUsername) document.querySelector('.profile-username').textContent = newUsername;
+                        if (newBio) profileBio.textContent = newBio;
+                        
+                        editModal.classList.remove('active');
+                        alert('Changes saved to your profile!');
+                    } else {
+                        alert('Error: ' + result.error);
+                    }
+                } catch (err) {
+                    console.error("Save error:", err);
+                    alert("Server is not responding. Make sure node server.js is running!");
+                }
+            });
+
+            // ===== PROFILE PIC UPLOAD =====
+            const editPicBtn = document.getElementById('editPicBtn');
+            const picUpload = document.getElementById('picUpload');
+            const profilePic = document.querySelector('.profile-pic');
+
+            editPicBtn.addEventListener('click', () => picUpload.click());
+            picUpload.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const formData = new FormData();
+                formData.append('avatar', file);
+
+                try {
+                    const response = await fetch('http://localhost:3000/api/auth/upload-avatar', {
+                        method: 'POST',
+                        credentials: 'include',
+                        body: formData 
+                    });
+
+                    const result = await response.json();
+                    if (response.ok) {
+                        // Apply the new URL to the profile picture on screen
+                        profilePic.style.backgroundImage = `url(${result.url})`;
+                        profilePic.style.backgroundSize = 'cover';
+                        profilePic.textContent = '';
+                        alert("Profile picture saved!");
+                    } else {
+                        alert("Upload failed: " + result.error);
+                    }
+                } catch (err) {
+                    console.error("Upload error:", err);
+                }
+            });
+
+            // ===== FABRIC.JS CANVAS =====
+            const canvas = new fabric.Canvas('moodboard', {
+                width: document.querySelector('.canvas-wrapper').offsetWidth,
+                height: 600,
+                backgroundColor: 'transparent'
+            });
+            // --- Global Search Logic ---
+            
+            const searchInput = document.getElementById('global-search');
+
+            if (searchInput) {
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        const val = e.target.value.trim();
+                        if (val) {
+                            // Takes the user to the explore page with the query
+                            window.location.href = `explore.html?search=${encodeURIComponent(val)}`;
+                        }
+                    }
+                });
+            }
+
+            // ===== GOOGLE FONTS LOADER =====
+            let allFonts = [];
+
+            async function loadGoogleFonts() {
+                const res = await fetch(`https://www.googleapis.com/webfonts/v1/webfonts?key=${GOOGLE_FONTS_API_KEY}&sort=popularity`);
+                const data = await res.json();
+                allFonts = data.items.map(f => f.family);
+                setupFontSearch('textFontSearch', 'textFontDropdown', 'textFontSelect');
+                setupFontSearch('noteFontSearch', 'noteFontDropdown', 'noteFontSelect');
+            }
+
+            function setupFontSearch(inputId, dropdownId, hiddenId) {
+                const input = document.getElementById(inputId);
+                const dropdown = document.getElementById(dropdownId);
+                const hidden = document.getElementById(hiddenId);
+
+                input.addEventListener('focus', () => {
+                    showFonts(input, dropdown, hidden, allFonts.slice(0, 50));
+                });
+
+                input.addEventListener('input', () => {
+                    const query = input.value.toLowerCase();
+                    const filtered = allFonts.filter(f => f.toLowerCase().includes(query)).slice(0, 50);
+                    showFonts(input, dropdown, hidden, filtered);
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                        dropdown.classList.remove('active');
+                    }
+                });
+            }
+
+            function showFonts(input, dropdown, hidden, fonts) {
+                dropdown.innerHTML = '';
+                fonts.forEach(font => {
+                    const opt = document.createElement('div');
+                    opt.className = 'font-option';
+                    opt.textContent = font;
+                    opt.addEventListener('click', () => {
+                        input.value = font;
+                        hidden.value = font;
+                        dropdown.classList.remove('active');
+                        const link = document.createElement('link');
+                        link.rel = 'stylesheet';
+                        link.href = `https://fonts.googleapis.com/css2?family=${font.replace(/ /g, '+')}&display=swap`;
+                        document.head.appendChild(link);
+                    });
+                    dropdown.appendChild(opt);
+                });
+                dropdown.classList.add('active');
+            }
+
+            loadGoogleFonts();
+
+            // ===== ADD TEXT =====
+            let selectedTextColor = '#111111';
+
+            document.getElementById('addTextBtn').addEventListener('click', () => {
+                document.getElementById('textPopup').classList.toggle('active');
+                document.getElementById('notePopup').classList.remove('active');
+            });
+
+            document.querySelectorAll('.text-color-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.text-color-opt').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedTextColor = btn.getAttribute('data-color');
+                });
+            });
+
+            document.getElementById('dropTextBtn').addEventListener('click', () => {
+                const font = document.getElementById('textFontSelect').value;
+                const size = parseInt(document.getElementById('textSizeSelect').value);
+
+                const text = new fabric.IText('Click to edit text', {
+                    left: 100,
+                    top: 100,
+                    fontSize: size,
+                    fill: selectedTextColor,
+                    fontFamily: font
+                });
+
+                canvas.add(text);
+                canvas.setActiveObject(text);
+                text.enterEditing();
+                text.selectAll();
+                document.getElementById('textPopup').classList.remove('active');
+            });
+
+            // ===== ADD IMAGE =====
+            document.getElementById('addImageBtn').addEventListener('click', () => {
+                document.getElementById('imageUpload').click();
+            });
+
+            document.getElementById('imageUpload').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        fabric.Image.fromURL(ev.target.result, (img) => {
+                            img.scaleToWidth(200);
+                            canvas.add(img);
+                            canvas.setActiveObject(img);
+                        });
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // ===== ADD STICKER =====
+            const stickers = ['⭐', '🎵', '🎬', '📚', '🌙', '✨', '🌸', '💫', '🎨', '🖤'];
+            let stickerIndex = 0;
+            document.getElementById('addStickerBtn').addEventListener('click', () => {
+                const sticker = new fabric.Text(stickers[stickerIndex % stickers.length], {
+                    left: 150,
+                    top: 150,
+                    fontSize: 40
+                });
+                stickerIndex++;
+                canvas.add(sticker);
+                canvas.setActiveObject(sticker);
+            });
+
+            // ===== ADD STICKY NOTE =====
+            let selectedNoteColor = '#fef08a';
+
+            document.getElementById('addNoteBtn').addEventListener('click', () => {
+                document.getElementById('notePopup').classList.toggle('active');
+                document.getElementById('textPopup').classList.remove('active');
+            });
+
+            document.querySelectorAll('.color-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.color-opt').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedNoteColor = btn.getAttribute('data-color');
+                });
+            });
+
+            document.getElementById('dropNoteBtn').addEventListener('click', () => {
+                const font = document.getElementById('noteFontSelect').value;
+
+                const rect = new fabric.Rect({
+                    width: 200,
+                    height: 150,
+                    fill: selectedNoteColor,
+                    rx: 8,
+                    ry: 8,
+                    left: 120,
+                    top: 120,
+                    shadow: new fabric.Shadow({ color: 'rgba(0,0,0,0.15)', blur: 8, offsetX: 2, offsetY: 2 })
+                });
+
+                const text = new fabric.IText('Write your note...', {
+                    fontSize: 14,
+                    fill: '#333333',
+                    fontFamily: font,
+                    width: 180,
+                    left: 130,
+                    top: 130,
+                });
+
+                canvas.add(rect);
+                canvas.add(text);
+                canvas.setActiveObject(text);
+                text.enterEditing();
+                text.selectAll();
+                document.getElementById('notePopup').classList.remove('active');
+            });
+
+            // ===== DELETE =====
+            document.getElementById('deleteBtn').addEventListener('click', () => {
+                const active = canvas.getActiveObject();
+                if (active) canvas.remove(active);
+            });
+
+            // ===== CLEAR =====
+            document.getElementById('clearBtn').addEventListener('click', () => {
+                if (confirm('Clear the entire canvas?')) canvas.clear();
+            });
+
+            // ===== SAVE =====
+            document.getElementById('saveCanvasBtn').addEventListener('click', () => {
+                const json = canvas.toJSON();
+                localStorage.setItem('cureations-canvas', JSON.stringify(json));
+                alert('Canvas saved!');
+            });
+
+            // ===== LOAD SAVED =====
+            const saved = localStorage.getItem('cureations-canvas');
+            if (saved) {
+                canvas.loadFromJSON(JSON.parse(saved), canvas.renderAll.bind(canvas));
+            }
+
+            // ===== RESIZE =====
+            window.addEventListener('resize', () => {
+                canvas.setWidth(document.querySelector('.canvas-wrapper').offsetWidth);
+                canvas.renderAll();
+            });
+
+            // ===== BACKGROUND =====
+            let bgTarget = 'canvas';
+            let bgType = 'solid';
+            let glitterInterval = null;
+
+            document.getElementById('addBgBtn').addEventListener('click', () => {
+                document.getElementById('bgPopup').classList.toggle('active');
+                document.getElementById('textPopup').classList.remove('active');
+                document.getElementById('notePopup').classList.remove('active');
+            });
+
+            // Tab switching
+            document.querySelectorAll('.bg-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.bg-tab').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    bgTarget = btn.getAttribute('data-target');
+                });
+            });
+
+            // Type switching
+            document.querySelectorAll('.bg-type-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.bg-type-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    bgType = btn.getAttribute('data-type');
+                    document.querySelectorAll('.bg-options').forEach(el => el.style.display = 'none');
+                    document.getElementById(bgType + 'Options').style.display = 'flex';
+                    document.getElementById(bgType + 'Options').style.flexDirection = 'column';
+                    document.getElementById(bgType + 'Options').style.gap = '0.8rem';
+                });
+            });
+
+            // Apply background
+            document.getElementById('applyBgBtn').addEventListener('click', () => {
+                if (glitterInterval) { clearInterval(glitterInterval); glitterInterval = null; }
+
+                let cssValue = '';
+                let fabricBg = '';
+
+                if (bgType === 'solid') {
+                    const color = document.getElementById('solidColor').value;
+                    cssValue = color;
+                    fabricBg = color;
+                } else if (bgType === 'gradient') {
+                    const c1 = document.getElementById('gradColor1').value;
+                    const c2 = document.getElementById('gradColor2').value;
+                    const dir = document.getElementById('gradDirection').value;
+                    cssValue = `linear-gradient(${dir}, ${c1}, ${c2})`;
+                    fabricBg = c1;
+                } else if (bgType === 'dots') {
+                    const bg = document.getElementById('dotsBg').value;
+                    const fg = document.getElementById('dotsFg').value;
+                    cssValue = `radial-gradient(circle, ${fg} 1px, ${bg} 1px) center/20px 20px`;
+                    fabricBg = bg;
+                } else if (bgType === 'grid') {
+                    const bg = document.getElementById('gridBg').value;
+                    const fg = document.getElementById('gridFg').value;
+                    cssValue = `linear-gradient(${fg} 1px, transparent 1px), linear-gradient(90deg, ${fg} 1px, transparent 1px)`;
+                    cssValue = `repeating-linear-gradient(${fg} 0, ${fg} 1px, ${bg} 1px, ${bg} 30px), repeating-linear-gradient(90deg, ${fg} 0, ${fg} 1px, ${bg} 1px, ${bg} 30px)`;
+                    fabricBg = bg;
+                } else if (bgType === 'noise') {
+                    const color = document.getElementById('noiseColor').value;
+                    cssValue = color;
+                    fabricBg = color;
+                } else if (bgType === 'glitter') {
+                    const color = document.getElementById('glitterColor').value;
+                    cssValue = color;
+                    fabricBg = color;
+                }
+
+                if (bgTarget === 'canvas') {
+                    canvas.setBackgroundColor(fabricBg, canvas.renderAll.bind(canvas));
+                    if (bgType === 'gradient') {
+                        const c1 = document.getElementById('gradColor1').value;
+                        const c2 = document.getElementById('gradColor2').value;
+                        const grad = new fabric.Gradient({
+                            type: 'linear',
+                            gradientUnits: 'pixels',
+                            coords: { x1: 0, y1: 0, x2: canvas.width, y2: canvas.height },
+                            colorStops: [{ offset: 0, color: c1 }, { offset: 1, color: c2 }]
+                        });
+                        canvas.setBackgroundColor(grad, canvas.renderAll.bind(canvas));
+                    }
+                    if (bgType === 'glitter') {
+                        const color = document.getElementById('glitterColor').value;
+                        canvas.setBackgroundColor(color, canvas.renderAll.bind(canvas));
+                        glitterInterval = setInterval(() => {
+                            canvas.getObjects().filter(o => o._isGlitter).forEach(o => canvas.remove(o));
+                            for (let i = 0; i < 30; i++) {
+                                const circle = new fabric.Circle({
+                                    radius: Math.random() * 3 + 1,
+                                    fill: `hsl(${Math.random() * 360}, 100%, 80%)`,
+                                    left: Math.random() * canvas.width,
+                                    top: Math.random() * canvas.height,
+                                    selectable: false,
+                                    evented: false,
+                                    _isGlitter: true,
+                                    opacity: Math.random()
+                                });
+                                canvas.add(circle);
+                            }
+                            canvas.renderAll();
+                        }, 300);
+                    }
+                } else {
+                    const wrapper = document.querySelector('.canvas-wrapper');
+                    const dashContainer = document.querySelector('.dashboard-container');
+                    if (bgType === 'solid' || bgType === 'noise' || bgType === 'glitter') {
+                        dashContainer.style.background = cssValue;
+                    } else {
+                        dashContainer.style.background = cssValue;
+                    }
+                    if (bgType === 'glitter') {
+                        dashContainer.style.background = document.getElementById('glitterColor').value;
+                        glitterInterval = setInterval(() => {
+                            const existing = dashContainer.querySelectorAll('.glitter-dot');
+                            existing.forEach(e => e.remove());
+                            for (let i = 0; i < 40; i++) {
+                                const dot = document.createElement('div');
+                                dot.className = 'glitter-dot';
+                                dot.style.cssText = `
+                                    position: absolute;
+                                    width: ${Math.random() * 6 + 2}px;
+                                    height: ${Math.random() * 6 + 2}px;
+                                    border-radius: 50%;
+                                    background: hsl(${Math.random() * 360}, 100%, 80%);
+                                    left: ${Math.random() * 100}%;
+                                    top: ${Math.random() * 100}%;
+                                    pointer-events: none;
+                                    opacity: ${Math.random()};
+                                `;
+                                dashContainer.appendChild(dot);
+                            }
+                        }, 300);
+                        dashContainer.style.position = 'relative';
+                        dashContainer.style.overflow = 'hidden';
+                    }
+                }
+
+                document.getElementById('bgPopup').classList.remove('active');
+            });
+        });
+        </script>
+
+</body>
+</html>

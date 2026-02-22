@@ -1,0 +1,65 @@
+/* ===== IMPORT FONTS ===== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600&display=swap');
+
+/* ===== CSS VARIABLES ===== */
+:root {
+    /* Accent color - will be changed dynamically via JS color wheel */
+    --accent: #b784f5;
+
+    /* Light mode colors */
+    --bg: #f9f9f9;
+    --surface: #ffffff;
+    --text-primary: #111111;
+    --text-secondary: #555555;
+    --border: #e0e0e0;
+
+    /* Spacing */
+    --radius: 12px;
+    --transition: 0.3s ease;
+}
+
+/* ===== DARK MODE ===== */
+[data-theme="dark"] {
+    --bg: #111111;
+    --surface: #1e1e1e;
+    --text-primary: #f0f0f0;
+    --text-secondary: #aaaaaa;
+    --border: #2e2e2e;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ===== BASE ===== */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    transition: background-color var(--transition), color var(--transition);
+    min-height: 100vh;
+}
+
+h1, h2, h3 {
+    font-family: 'Playfair Display', serif;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
